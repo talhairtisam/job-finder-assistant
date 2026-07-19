@@ -1,0 +1,20 @@
+{
+  "name": "job-finder-assistant",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:backend": "npm -w @job-finder-assistant/backend run dev",
+    "dev:frontend": "npm -w @job-finder-assistant/frontend run dev",
+    "dev:extension": "npm -w @job-finder-assistant/extension run dev",
+    "build:shared": "npm -w @job-finder-assistant/shared run build",
+    "build:backend": "npm -w @job-finder-assistant/backend run build",
+    "build:frontend": "npm -w @job-finder-assistant/frontend run build",
+    "build:extension": "npm -w @job-finder-assistant/extension run build",
+    "build:all": "npm run build:shared && npm run build:backend && npm run build:frontend && npm run build:extension",
+    "db:migrate": "npm -w @job-finder-assistant/backend run db:migrate",
+    "test": "npm -w @job-finder-assistant/backend run test"
+  }
+}

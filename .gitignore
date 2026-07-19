@@ -1,0 +1,34 @@
+node_modules/
+dist/
+
+# Environment files (never commit these)
+.env
+.env.local
+.env.*.local
+
+# Database
+*.db
+*.db-journal
+data/
+
+# Uploaded files (user-specific, never commit) — matches root and nested uploads/
+**/uploads/cvs/*
+**/uploads/cover-letters/*
+**/uploads/screenshots/*
+**/uploads/optimized-cvs/*
+!**/uploads/cvs/.gitkeep
+!**/uploads/cover-letters/.gitkeep
+!**/uploads/screenshots/.gitkeep
+!**/uploads/optimized-cvs/.gitkeep
+
+# CV PDFs (personal files, not for repo)
+*.pdf
+
+# Build artifacts
+.vite/
+*.tsbuildinfo
+
+# OS artifacts
+nul
+Thumbs.db
+.DS_Store

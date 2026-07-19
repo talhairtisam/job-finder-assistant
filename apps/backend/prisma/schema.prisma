@@ -1,0 +1,237 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:../data/app.db"
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  passwordHash String   @map("password_hash")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  profile          Profile?
+  jobs             Job[]
+  cvs              Cv[]
+  autofillSessions AutofillSession[]
+  activityLogs     ActivityLog[]
+  screenshots      Screenshot[]
+  comments         Comment[]
+
+  @@map("users")
+}
+
+model Profile {
+  id                  Int      @id @default(autoincrement())
+  userId              Int      @unique @map("user_id")
+  fullName            String   @default("") @map("full_name")
+  preferredName       String   @default("") @map("preferred_name")
+  email               String   @default("")
+  phone               String   @default("")
+  whatsappNumber      String   @default("") @map("whatsapp_number")
+  linkedinUrl         String   @default("") @map("linkedin_url")
+  portfolioUrl        String   @default("") @map("portfolio_url")
+  githubUrl           String   @default("") @map("github_url")
+  website             String   @default("")
+  address             String   @default("")
+  city                String   @default("")
+  country             String   @default("")
+  summary             String   @default("")
+  skills              String   @default("")
+  tools               String   @default("")
+  experience          String   @default("[]")
+  education           String   @default("[]")
+  projects            String   @default("[]")
+  workAuthorization   String   @default("") @map("work_authorization")
+  salaryExpectations  String   @default("") @map("salary_expectations")
+  previousRate        String   @default("") @map("previous_rate")
+  askingRate           String   @default("") @map("asking_rate")
+  availability        String   @default("") @map("availability")
+  interviewAvailability String @default("") @map("interview_availability")
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("profiles")
+}
+
+model Job {
+  id             Int       @id @default(autoincrement())
+  userId         Int       @map("user_id")
+  company        String
+  role           String
+  location       String    @default("")
+  jobUrl         String    @default("") @map("job_url")
+  jobDescription String    @default("") @map("job_description")
+  skills         String    @default("")
+  platform       String    @default("")
+  status         String    @default("Saved")
+  notes          String    @default("")
+  scrapedAt      DateTime? @map("scraped_at")
+  submittedAt    DateTime? @map("submitted_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  user             User               @relation(fields: [userId], references: [id])
+  coverLetters     CoverLetter[]
+  atsAnalyses      AtsAnalysis[]
+  autofillSessions AutofillSession[]
+  activityLogs     ActivityLog[]
+  screenshots      Screenshot[]
+  comments         Comment[]
+
+  @@map("jobs")
+}
+
+model CoverLetter {
+  id                 Int      @id @default(autoincrement())
+  jobId              Int      @map("job_id")
+  content            String
+  pdfPath            String?  @map("pdf_path")
+  customInstructions String   @default("") @map("custom_instructions")
+  modelUsed          String   @default("gemini-2.0-flash") @map("model_used")
+  createdAt          DateTime @default(now()) @map("created_at")
+
+  job Job @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@map("cover_letters")
+}
+
+model AtsAnalysis {
+  id                          Int      @id @default(autoincrement())
+  jobId                       Int      @map("job_id")
+  cvId                        Int      @default(0) @map("cv_id")
+  score                       Int
+  scoreKeywordMatch           Int      @default(0) @map("score_keyword_match")
+  scoreExperience             Int      @default(0) @map("score_experience")
+  scoreEducation              Int      @default(0) @map("score_education")
+  scoreFormat                 Int      @default(0) @map("score_format")
+  scoreActionVerbs            Int      @default(0) @map("score_action_verbs")
+  keywordGaps                 String   @map("keyword_gaps")
+  suggestions                 String
+  bulletRewrites              String   @map("bullet_rewrites")
+  latexDiff                   String   @default("") @map("latex_diff")
+  optimizedCvText             String   @default("") @map("optimized_cv_text")
+  optimizedPdfPath            String   @default("") @map("optimized_pdf_path")
+  optimizedCvId               Int?     @map("optimized_cv_id")
+  optimizedScore              Int?     @map("optimized_score")
+  optimizedScoreKeywordMatch  Int?     @map("optimized_score_keyword_match")
+  optimizedScoreExperience    Int?     @map("optimized_score_experience")
+  optimizedScoreEducation     Int?     @map("optimized_score_education")
+  optimizedScoreFormat        Int?     @map("optimized_score_format")
+  optimizedScoreActionVerbs   Int?     @map("optimized_score_action_verbs")
+  modelUsed                   String   @default("gemini-2.0-flash") @map("model_used")
+  createdAt                   DateTime @default(now()) @map("created_at")
+
+  job Job @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@map("ats_analyses")
+}
+
+model Cv {
+  id             Int      @id @default(autoincrement())
+  userId         Int      @map("user_id")
+  filename       String
+  originalName   String   @map("original_name")
+  filePath       String   @map("file_path")
+  extractedText  String   @default("") @map("extracted_text")
+  version        Int      @default(1)
+  isActive       Boolean  @default(true) @map("is_active")
+  cvType         String   @default("primary") @map("cv_type")
+  jobId          Int?     @map("job_id")
+  atsAnalysisId  Int?     @map("ats_analysis_id")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("cvs")
+}
+
+model AutofillSession {
+  id          Int      @id @default(autoincrement())
+  userId      Int      @map("user_id")
+  jobId       Int?     @map("job_id")
+  pageUrl     String   @default("") @map("page_url")
+  pageTitle   String   @default("") @map("page_title")
+  totalFields Int      @default(0) @map("total_fields")
+  filledCount Int      @default(0) @map("filled_count")
+  emptyCount  Int      @default(0) @map("empty_count")
+  fieldsJson  String   @default("[]") @map("fields_json")
+  valuesJson  String   @default("[]") @map("values_json")
+  emptyJson   String   @default("[]") @map("empty_json")
+  confirmed   Boolean  @default(false)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  user        User                   @relation(fields: [userId], references: [id])
+  job         Job?                   @relation(fields: [jobId], references: [id], onDelete: SetNull)
+  entries     AutofillFieldMapping[]
+  screenshots Screenshot[]
+
+  @@map("autofill_sessions")
+}
+
+model AutofillFieldMapping {
+  id           Int      @id @default(autoincrement())
+  sessionId    Int      @map("session_id")
+  fieldLabel   String   @map("field_label")
+  fieldType    String   @default("") @map("field_type")
+  profileField String   @default("") @map("profile_field")
+  filledValue  String   @default("") @map("filled_value")
+  wasEmpty     Boolean  @default(false) @map("was_empty")
+  emptyReason  String   @default("") @map("empty_reason")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  session AutofillSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@map("autofill_field_mappings")
+}
+
+model ActivityLog {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  jobId     Int?     @map("job_id")
+  action    String
+  details   String   @default("")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id])
+  job  Job? @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@map("activity_logs")
+}
+
+model Screenshot {
+  id                Int      @id @default(autoincrement())
+  userId            Int      @map("user_id")
+  jobId             Int?     @map("job_id")
+  autofillSessionId Int?     @map("autofill_session_id")
+  filename          String
+  filePath          String   @map("file_path")
+  pageUrl           String   @default("") @map("page_url")
+  pageTitle         String   @default("") @map("page_title")
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  user    User             @relation(fields: [userId], references: [id])
+  job     Job?             @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  session AutofillSession? @relation(fields: [autofillSessionId], references: [id], onDelete: SetNull)
+
+  @@map("screenshots")
+}
+
+model Comment {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  jobId     Int      @map("job_id")
+  content   String
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id])
+  job  Job  @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@map("comments")
+}
